@@ -1,5 +1,6 @@
 package booking;
 
+import booking.config.ApplicationConfig;
 import booking.metrics.BookingMetrics;
 import booking.model.Booking;
 import booking.model.Flight;
@@ -19,7 +20,7 @@ class BookingServiceTest {
     @Test
     void bookSucceedsWhenSeatIsFree() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository, new BookingMetrics());
+        BookingService service = new BookingService(repository, new BookingMetrics(), testConfig());
         Flight flight = flight();
         Passenger anna = new Passenger(1, "Анна Смирнова");
 
@@ -29,13 +30,15 @@ class BookingServiceTest {
         assertSame(flight, booking.getFlight());
         assertSame(anna, booking.getPassenger());
         assertEquals("12A", booking.getSeat());
+        assertEquals(15, booking.getHoldMinutes());
+        assertEquals(1, booking.getPassengerCount());
         assertSame(booking, repository.findById(1));
     }
 
     @Test
     void bookFailsWhenSeatIsEmpty() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository, new BookingMetrics());
+        BookingService service = new BookingService(repository, new BookingMetrics(), testConfig());
 
         assertThrows(IllegalArgumentException.class, () ->
                 service.book(flight(), new Passenger(1, "Анна Смирнова"), "   ")
@@ -46,7 +49,7 @@ class BookingServiceTest {
     @Test
     void bookFailsWhenSeatIsAlreadyTaken() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository, new BookingMetrics());
+        BookingService service = new BookingService(repository, new BookingMetrics(), testConfig());
         Flight flight = flight();
         Flight otherFlight = new Flight(2, "SU200", "Москва — Казань");
         Passenger anna = new Passenger(1, "Анна Смирнова");
@@ -67,7 +70,7 @@ class BookingServiceTest {
     @Test
     void cancelFreesSeatForNewBooking() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository, new BookingMetrics());
+        BookingService service = new BookingService(repository, new BookingMetrics(), testConfig());
         Flight flight = flight();
         Passenger anna = new Passenger(1, "Анна Смирнова");
         Passenger boris = new Passenger(2, "Борис Козлов");
@@ -83,6 +86,49 @@ class BookingServiceTest {
         assertSame(boris, again.getPassenger());
     }
 
+    @Test
+    void bookFailsWhenPassengerCountExceedsLimit() {
+        SeatRepository repository = new InMemorySeatRepository();
+        BookingService service = new BookingService(
+                repository, new BookingMetrics(), testConfig());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                service.book(flight(), new Passenger(1, "Анна Смирнова"), "12A", 5)
+        );
+        assertNull(repository.findById(1));
+    }
+
+    @Test
+    void adminCancelSucceedsWithCorrectToken() {
+        SeatRepository repository = new InMemorySeatRepository();
+        BookingService service = new BookingService(
+                repository, new BookingMetrics(), testConfig(), "lab7-test-token");
+        Booking booking = service.book(
+                flight(), new Passenger(1, "Анна Смирнова"), "12A");
+
+        service.cancelByAdmin(booking, "lab7-test-token");
+
+        assertNull(repository.findById(1));
+    }
+
+    @Test
+    void adminCancelFailsWithWrongToken() {
+        SeatRepository repository = new InMemorySeatRepository();
+        BookingService service = new BookingService(
+                repository, new BookingMetrics(), testConfig(), "lab7-test-token");
+        Booking booking = service.book(
+                flight(), new Passenger(1, "Анна Смирнова"), "12A");
+
+        assertThrows(IllegalArgumentException.class, () ->
+                service.cancelByAdmin(booking, "wrong-token")
+        );
+        assertSame(booking, repository.findById(1));
+    }
+
+    private ApplicationConfig testConfig() {
+        return new ApplicationConfig("test", 4, 15);
+    }
+
     private Flight flight() {
         return new Flight(1, "SU100", "Москва — Сочи");
     }
@@ -91,7 +137,7 @@ class BookingServiceTest {
 @Test
 void cancelMissingBookingWritesError() {
     SeatRepository repository = new InMemorySeatRepository();
-    BookingService service = new BookingService(repository, new BookingMetrics());
+    BookingService service = new BookingService(repository, new BookingMetrics(), testConfig());
 
     assertThrows(IllegalArgumentException.class, () -> service.cancel(null));
 }

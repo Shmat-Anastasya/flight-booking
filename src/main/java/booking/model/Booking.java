@@ -5,12 +5,38 @@ public class Booking {
     private final Flight flight;
     private final Passenger passenger;
     private final String seat;
+    private final int holdMinutes;
+    private final int passengerCount;
 
     public Booking(int id, Flight flight, Passenger passenger, String seat) {
+        this(id, flight, passenger, seat, 0, 1);
+    }
+
+    public Booking(int id, Flight flight, Passenger passenger, String seat, int holdMinutes) {
+        this(id, flight, passenger, seat, holdMinutes, 1);
+    }
+
+    public Booking(
+            int id,
+            Flight flight,
+            Passenger passenger,
+            String seat,
+            int holdMinutes,
+            int passengerCount) {
         this.id = id;
         this.flight = flight;
         this.passenger = passenger;
         this.seat = seat;
+        this.holdMinutes = holdMinutes;
+        this.passengerCount = passengerCount;
+    }
+
+    public int getHoldMinutes() {
+        return holdMinutes;
+    }
+
+    public int getPassengerCount() {
+        return passengerCount;
     }
 
     public int getId() {
@@ -35,6 +61,8 @@ public class Booking {
                 + ": рейс " + flight.getNumber()
                 + " (" + flight.getRoute() + ")"
                 + ", место " + seat
-                + ", пассажир " + passenger.getName();
+                + ", пассажир " + passenger.getName()
+                + ", пассажиров " + passengerCount
+                + ", удержание " + holdMinutes + " мин";
     }
 }
