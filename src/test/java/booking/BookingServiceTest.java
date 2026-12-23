@@ -1,5 +1,6 @@
 package booking;
 
+import booking.metrics.BookingMetrics;
 import booking.model.Booking;
 import booking.model.Flight;
 import booking.model.Passenger;
@@ -18,7 +19,7 @@ class BookingServiceTest {
     @Test
     void bookSucceedsWhenSeatIsFree() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository);
+        BookingService service = new BookingService(repository, new BookingMetrics());
         Flight flight = flight();
         Passenger anna = new Passenger(1, "Анна Смирнова");
 
@@ -34,7 +35,7 @@ class BookingServiceTest {
     @Test
     void bookFailsWhenSeatIsEmpty() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository);
+        BookingService service = new BookingService(repository, new BookingMetrics());
 
         assertThrows(IllegalArgumentException.class, () ->
                 service.book(flight(), new Passenger(1, "Анна Смирнова"), "   ")
@@ -45,7 +46,7 @@ class BookingServiceTest {
     @Test
     void bookFailsWhenSeatIsAlreadyTaken() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository);
+        BookingService service = new BookingService(repository, new BookingMetrics());
         Flight flight = flight();
         Flight otherFlight = new Flight(2, "SU200", "Москва — Казань");
         Passenger anna = new Passenger(1, "Анна Смирнова");
@@ -66,7 +67,7 @@ class BookingServiceTest {
     @Test
     void cancelFreesSeatForNewBooking() {
         SeatRepository repository = new InMemorySeatRepository();
-        BookingService service = new BookingService(repository);
+        BookingService service = new BookingService(repository, new BookingMetrics());
         Flight flight = flight();
         Passenger anna = new Passenger(1, "Анна Смирнова");
         Passenger boris = new Passenger(2, "Борис Козлов");
@@ -90,7 +91,7 @@ class BookingServiceTest {
 @Test
 void cancelMissingBookingWritesError() {
     SeatRepository repository = new InMemorySeatRepository();
-    BookingService service = new BookingService(repository);
+    BookingService service = new BookingService(repository, new BookingMetrics());
 
     assertThrows(IllegalArgumentException.class, () -> service.cancel(null));
 }

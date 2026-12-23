@@ -33,10 +33,19 @@
             <artifactId>logback-classic</artifactId>
             <version>1.5.12</version>
         </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-core</artifactId>
+            <version>1.14.2</version>
+        </dependency>
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <version>1.14.2</version>
+        </dependency>
     </dependencies>
 
     <build>
-        <!-- Вариант 13: файл из src/main/resources копируется в результат сборки -->
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
