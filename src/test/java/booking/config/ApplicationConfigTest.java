@@ -13,17 +13,30 @@ class ApplicationConfigTest {
     @TempDir
     Path tempDir;
 
+    // Тесты используют свои файлы. Рабочий конфиг проверяет этап Configuration Check.
     @Test
-    void loadsDevLimits() {
-        ApplicationConfig config = ApplicationConfig.load("config/dev.properties");
+    void loadsDevLimits() throws Exception {
+        Path file = tempDir.resolve("dev.properties");
+        Files.writeString(file, """
+                app.environment=dev
+                max.passengers.per.booking=2
+                booking.hold.minutes=5
+                """);
+        ApplicationConfig config = ApplicationConfig.load(file.toString());
         assertEquals("dev", config.getEnvironment());
         assertEquals(2, config.getMaxPassengers());
         assertEquals(5, config.getHoldMinutes());
     }
 
     @Test
-    void loadsTestLimits() {
-        ApplicationConfig config = ApplicationConfig.load("config/test.properties");
+    void loadsTestLimits() throws Exception {
+        Path file = tempDir.resolve("test.properties");
+        Files.writeString(file, """
+                app.environment=test
+                max.passengers.per.booking=4
+                booking.hold.minutes=15
+                """);
+        ApplicationConfig config = ApplicationConfig.load(file.toString());
         assertEquals("test", config.getEnvironment());
         assertEquals(4, config.getMaxPassengers());
         assertEquals(15, config.getHoldMinutes());

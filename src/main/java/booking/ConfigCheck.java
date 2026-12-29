@@ -14,7 +14,20 @@ public class ConfigCheck {
     private static final Logger log = LoggerFactory.getLogger(ConfigCheck.class);
 
     public static void main(String[] args) {
-        ApplicationConfig config = ApplicationConfig.load();
+        String selected = System.getenv("SELECTED_APP_ENV");
+        if (selected != null && !selected.isBlank()) {
+            System.out.println("Выбрано окружение: " + selected);
+            System.out.println("Файл конфигурации: " + System.getProperty("app.config"));
+        }
+        ApplicationConfig config;
+        try {
+            config = ApplicationConfig.load();
+        } catch (IllegalArgumentException exception) {
+            System.out.println("Ошибка конфигурации: " + exception.getMessage());
+            System.out.println("Проверка конфигурации не пройдена");
+            System.exit(1);
+            return;
+        }
         String token = System.getenv("BOOKING_ADMIN_TOKEN");
         BookingService service = new BookingService(
                 new InMemorySeatRepository(), new BookingMetrics(), config, token);
